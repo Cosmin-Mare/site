@@ -1,7 +1,8 @@
 import createMiddleware from "next-intl/middleware";
-import { type NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { routing } from "./i18n/routing";
 import { isMarkdownEligiblePath } from "./lib/agent-routes";
+import { requestOrigin } from "./lib/request-context";
 import {
   agentDiscoveryLinks,
   markdownAlternateLink,
@@ -29,6 +30,14 @@ function withRequestHeaders(response: NextResponse, headers: Record<string, stri
   return response;
 }
 
+/** The request as next-intl should see it: it picks the language from the host name. */
+function forLocale(request: NextRequest) {
+  if (!process.env.SITE_HOST) return request;
+  const headers = new Headers(request.headers);
+  headers.set("x-forwarded-host", process.env.SITE_HOST);
+  return new NextRequest(request, { headers });
+}
+
 function isRscRequest(request: NextRequest) {
   return (
     request.headers.has("rsc") ||
@@ -47,7 +56,7 @@ function withNegotiationHeaders(response: NextResponse, request: NextRequest) {
     mergeVary(response.headers.get("Vary"), "Accept", "Accept-Encoding"),
   );
 
-  const origin = request.nextUrl.origin;
+  const origin = process.env.SITE_HOST ? requestOrigin(request) : request.nextUrl.origin;
   const alternate = new URL(markdownUrlFor(request.nextUrl.pathname), origin);
   for (const link of [
     markdownAlternateLink(alternate.toString()),
@@ -86,7 +95,7 @@ export default function proxy(request: NextRequest) {
     }
   }
 
-  const response = handleI18n(request);
+  const response = handleI18n(forLocale(request));
 
   return withNegotiationHeaders(
     withRequestHeaders(response, {

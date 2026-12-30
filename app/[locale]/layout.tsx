@@ -73,7 +73,7 @@ export default async function LocaleLayout({ children, params }: Props) {
             {children}
           </PlausibleProvider>
         </NextIntlClientProvider>
-        <SpeedInsights />
+        {process.env.VERCEL ? <SpeedInsights /> : null}
       </body>
     </html>
   );

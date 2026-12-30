@@ -1,0 +1,17 @@
+{
+  "apphosting": [
+    {
+      "backendId": "hackclub-ro",
+      "rootDir": "/",
+      "ignore": [
+        "node_modules",
+        ".git",
+        ".next",
+        "tests",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        ".env*"
+      ]
+    }
+  ]
+}

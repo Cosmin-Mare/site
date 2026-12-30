@@ -307,6 +307,8 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
+    // Firebase App Hosting turns image optimization off unless this is written out.
+    unoptimized: false,
     qualities: [75, 85, 100],
     remotePatterns: [
       { protocol: "https", hostname: "www.figma.com" },

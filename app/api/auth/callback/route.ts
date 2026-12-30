@@ -12,19 +12,22 @@ function noStoreRedirect(url: URL): NextResponse {
   return response;
 }
 
+/** App Hosting gives req.url an internal address, so the public one has to come from NEXT_PUBLIC_APP_URL there. */
+const baseUrl = (req: NextRequest) => process.env.NEXT_PUBLIC_APP_URL ?? req.url;
+
 export async function GET(req: NextRequest) {
   const code = req.nextUrl.searchParams.get("code");
   const state = req.nextUrl.searchParams.get("state");
   const error = req.nextUrl.searchParams.get("error");
 
   if (error || !code) {
-    return noStoreRedirect(new URL("/programs/edit?auth_error=1", req.url));
+    return noStoreRedirect(new URL("/programs/edit?auth_error=1", baseUrl(req)));
   }
 
   // Verify CSRF state
   const expectedState = req.cookies.get("oauth_state")?.value;
   if (!expectedState || state !== expectedState) {
-    return noStoreRedirect(new URL("/programs/edit?auth_error=1", req.url));
+    return noStoreRedirect(new URL("/programs/edit?auth_error=1", baseUrl(req)));
   }
 
   const clientId = process.env.HACKCLUB_OAUTH_CLIENT_ID;
@@ -52,12 +55,12 @@ export async function GET(req: NextRequest) {
   });
 
   if (!tokenRes.ok) {
-    return noStoreRedirect(new URL("/programs/edit?auth_error=1", req.url));
+    return noStoreRedirect(new URL("/programs/edit?auth_error=1", baseUrl(req)));
   }
 
   const { access_token } = await tokenRes.json();
 
-  const response = noStoreRedirect(new URL("/programs/edit", req.url));
+  const response = noStoreRedirect(new URL("/programs/edit", baseUrl(req)));
   // Clear the one-time state cookie
   response.cookies.set("oauth_state", "", { maxAge: 0, path: "/" });
   response.cookies.set("hc_access_token", access_token, {
