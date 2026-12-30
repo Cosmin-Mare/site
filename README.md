@@ -51,3 +51,14 @@ Any page also answers `Accept: text/markdown` with Markdown from the same URL
 ## Credits
 
 Tongyu ([@bucketfish](https://github.com/bucketfish)) made most of the design with help from Rowan ([@3kh0](https://github.com/3kh0)). This is also built with help and feedback from many other Hack Club members! You can join the fun by submitting a pull request!
+
+## Publishing
+
+The site runs on Firebase App Hosting in `europe-west4`. Pushing to GitHub does not publish it. From this folder:
+
+```bash
+firebase deploy --only apphosting:hackclub-ro --project project-68fea453-2318-4885-ae8
+```
+
+It takes about five minutes. Server settings are in `apphosting.yaml`; the other values are in the Firebase console, under
+App Hosting > Settings, and in Secret Manager. `SITE_HOST` sets the address and with it the language. App Hosting installs from `package-lock.json`, so run `npm install --package-lock-only` after changing a dependency with bun.
